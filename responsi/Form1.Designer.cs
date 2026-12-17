@@ -47,11 +47,11 @@ partial class Form1
         // 
         lblJudul.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
         lblJudul.ForeColor = Color.FromArgb(24, 53, 81);
-        lblJudul.Location = new Point(261, 12);
+        lblJudul.Location = new Point(325, 9);
         lblJudul.Name = "lblJudul";
-        lblJudul.Size = new Size(414, 36);
+        lblJudul.Size = new Size(280, 36);
         lblJudul.TabIndex = 0;
-        lblJudul.Text = "Developer Team Performance Tracker";
+        lblJudul.Text = "App Diapakan dulu Itulah";
         lblJudul.Click += lblJudul_Click;
         // 
         // lblNama
@@ -194,7 +194,7 @@ partial class Form1
         groupBox1.Size = new Size(824, 110);
         groupBox1.TabIndex = 18;
         groupBox1.TabStop = false;
-        groupBox1.Text = "groupBox1";
+        groupBox1.Text = "DAFTAR PERFORMA TIM";
         groupBox1.Enter += groupBox1_Enter;
         // 
         // groupBox2
@@ -208,7 +208,7 @@ partial class Form1
         groupBox2.Size = new Size(824, 96);
         groupBox2.TabIndex = 19;
         groupBox2.TabStop = false;
-        groupBox2.Text = "groupBox2";
+        groupBox2.Text = "DATA KINERJA";
         // 
         // groupBox3
         // 
@@ -223,16 +223,19 @@ partial class Form1
         groupBox3.Size = new Size(824, 122);
         groupBox3.TabIndex = 20;
         groupBox3.TabStop = false;
-        groupBox3.Text = "groupBox3";
+        groupBox3.Text = "DATA DEVELOPER";
         groupBox3.Enter += groupBox3_Enter;
         // 
         // pictureBox1
         // 
+        pictureBox1.ErrorImage = responsi.Properties.Resources.Jokowi_2;
+        pictureBox1.InitialImage = responsi.Properties.Resources.Jokowi_2;
         pictureBox1.Location = new Point(12, 12);
         pictureBox1.Name = "pictureBox1";
         pictureBox1.Size = new Size(100, 72);
         pictureBox1.TabIndex = 21;
         pictureBox1.TabStop = false;
+        pictureBox1.Click += pictureBox1_Click;
         // 
         // label1
         // 

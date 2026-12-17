@@ -7,7 +7,7 @@ namespace Responsi;
 
 public partial class Form1 : Form
 {
-    string connStr = "Host=localhost;Port=5432;Database=db_responsi;Username=postgres;Password=GANTI;";
+    string connStr = "Host=localhost;Port=5432;Database=db_responsi;Username=postgres;";
     int id = 0;
     static readonly HttpClient http = new HttpClient();
 
@@ -26,7 +26,8 @@ public partial class Form1 : Form
         var dt = new DataTable();
         da.Fill(dt);
         dgvData.DataSource = dt;
-        dgvData.Columns["id_proyek"].Visible = false;
+        if (dgvData.Columns["id_proyek"] != null)
+            dgvData.Columns["id_proyek"].Visible = false;
         dgvData.ClearSelection();
         id = 0;
         lblGaji.Text = "";
@@ -57,7 +58,7 @@ public partial class Form1 : Form
     {
         if (string.IsNullOrWhiteSpace(tbNama.Text) || cbProyek.SelectedValue == null
             || cbStatus.SelectedIndex < 0)
-            throw new Exception("Lengkapi nama, proyek dan status.");
+            throw new Exception("isi nama, proyek, status");
 
         Developer d = cbStatus.Text == "Fulltime" ? new Fulltime() : new Freelance();
         d.Nama = tbNama.Text;
@@ -71,9 +72,9 @@ public partial class Form1 : Form
         Developer d = AmbilInput();
         cmd.Parameters.AddWithValue("nama", d.Nama);
         cmd.Parameters.AddWithValue("proyek", (int)cbProyek.SelectedValue!);
-        cmd.Parameters.AddWithValue("status", d.Status);
-        cmd.Parameters.AddWithValue("fitur", d.Fitur);
-        cmd.Parameters.AddWithValue("bug", d.Bug);
+        cmd.Parameters.AddWithValue("status_kontrak", d.Status);
+        cmd.Parameters.AddWithValue("fitur_selesai", d.Fitur);
+        cmd.Parameters.AddWithValue("jumlah_bug", d.Bug);
     }
 
     private void btnInsert_Click(object? sender, EventArgs e)
@@ -81,8 +82,9 @@ public partial class Form1 : Form
         try
         {
             using var conn = new NpgsqlConnection(connStr);
-            string sql = @"INSERT INTO developer (nama_dev,id_proyek,status,fitur,bug)
-                           VALUES (@nama,@proyek,@status,@fitur,@bug)";
+            string sql = @"INSERT INTO developer
+                           (nama_dev, id_proyek, status_kontrak, fitur_selesai, jumlah_bug)
+                           VALUES (@nama, @proyek, @status_kontrak, @fitur_selesai, @jumlah_bug)";
             using var cmd = new NpgsqlCommand(sql, conn);
             IsiParameter(cmd);
             conn.Open();
@@ -99,19 +101,22 @@ public partial class Form1 : Form
         id = (int)c["id_dev"].Value;
         tbNama.Text = (string)c["nama_dev"].Value;
         cbProyek.SelectedValue = c["id_proyek"].Value;
-        cbStatus.SelectedItem = c["status"].Value;
-        numFitur.Value = (int)c["fitur"].Value;
-        numBug.Value = (int)c["bug"].Value;
+        cbStatus.SelectedItem = c["status_kontrak"].Value;
+        numFitur.Value = Convert.ToDecimal(c["fitur_selesai"].Value);
+        numBug.Value = Convert.ToDecimal(c["jumlah_bug"].Value);
     }
 
     private void btnEdit_Click(object? sender, EventArgs e)
     {
-        if (id == 0) { MessageBox.Show("Klik baris dahulu."); return; }
+        if (id == 0) { MessageBox.Show("Klik baris dulu"); return; }
         try
         {
             using var conn = new NpgsqlConnection(connStr);
-            string sql = @"UPDATE developer SET nama_dev=@nama, id_proyek=@proyek,
-                           status=@status, fitur=@fitur, bug=@bug WHERE id_dev=@id";
+            string sql = @"UPDATE developer SET nama_dev = @nama, id_proyek = @proyek,
+                           status_kontrak = @status_kontrak,
+                           fitur_selesai = @fitur_selesai,
+                           jumlah_bug = @jumlah_bug
+                           WHERE id_dev = @id";
             using var cmd = new NpgsqlCommand(sql, conn);
             IsiParameter(cmd);
             cmd.Parameters.AddWithValue("id", id);
@@ -124,7 +129,7 @@ public partial class Form1 : Form
 
     private void btnDelete_Click(object? sender, EventArgs e)
     {
-        if (id == 0) { MessageBox.Show("Klik baris dahulu."); return; }
+        if (id == 0) { MessageBox.Show("Klik baris dulu"); return; }
         if (MessageBox.Show($"Hapus ID {id}?", "Konfirmasi",
             MessageBoxButtons.YesNo) != DialogResult.Yes) return;
         try
@@ -136,21 +141,6 @@ public partial class Form1 : Form
             conn.Open();
             cmd.ExecuteNonQuery();
             LoadData();
-        }
-        catch (Exception ex) { MessageBox.Show(ex.Message); }
-    }
-
-    private async void btnAPI_Click(object? sender, EventArgs e)
-    {
-        try
-        {
-            string json = await http.GetStringAsync("https://jsonplaceholder.typicode.com/users/1");
-            using var doc = JsonDocument.Parse(json);
-            var user = doc.RootElement;
-            string nama = user.GetProperty("name").GetString() ?? "";
-            string email = user.GetProperty("email").GetString() ?? "";
-            tbNama.Text = nama;
-            MessageBox.Show($"{nama}\n{email}");
         }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
     }
@@ -176,6 +166,11 @@ public partial class Form1 : Form
     }
 
     private void groupBox1_Enter(object sender, EventArgs e)
+    {
+
+    }
+
+    private void pictureBox1_Click(object sender, EventArgs e)
     {
 
     }
